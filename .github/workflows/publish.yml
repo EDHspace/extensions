@@ -1,0 +1,112 @@
+name: Publish npm packages
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - package.json
+            - packages/*/package.json
+            - extensions/*/package.json
+    pull_request:
+        paths:
+            - .github/workflows/publish.yml
+            - scripts/npm-release*
+            - package.json
+            - package-lock.json
+            - packages/**
+            - extensions/**
+    workflow_dispatch:
+        inputs:
+            dry_run:
+                description: Validate and preview only (no npm publication)
+                type: boolean
+                default: true
+
+permissions:
+    contents: read
+
+concurrency:
+    group: npm-release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+    cancel-in-progress: false
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        outputs:
+            has_packages: ${{ steps.plan.outputs.has_packages }}
+        steps:
+            - name: Require main for live manual publishing
+              if: github.event_name == 'workflow_dispatch' && !inputs.dry_run && github.ref != 'refs/heads/main'
+              run: |
+                  echo "::error::Live publishing must run on main. Use dry_run on other branches."
+                  exit 1
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+              with:
+                  node-version: 24
+            - run: npm ci --ignore-scripts
+            - run: npm run build
+            - run: npm run typecheck
+            - run: npm test
+            - name: Rebuild clean distribution artifacts after bundle tests
+              run: npm run build
+            - run: npm run check
+            - name: Select versions and pack built packages
+              id: plan
+              run: npm run release:plan
+              env:
+                  RELEASE_EVENT: ${{ github.event_name }}
+                  RELEASE_BEFORE: ${{ github.event.before }}
+            - name: Dry-run the exact release tarballs
+              run: npm run release:dry-run
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              if: steps.plan.outputs.has_packages == 'true'
+              with:
+                  name: npm-release
+                  path: release-artifacts/
+                  retention-days: 7
+                  if-no-files-found: error
+
+    publish:
+        needs: validate
+        if: >-
+            needs.validate.outputs.has_packages == 'true' &&
+            github.ref == 'refs/heads/main' &&
+            (github.event_name == 'push' ||
+             (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        environment: npm
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+              with:
+                  persist-credentials: false
+            - name: Refuse an outdated main snapshot
+              env:
+                  RELEASE_SHA: ${{ github.sha }}
+              run: |
+                  current=$(git ls-remote origin refs/heads/main | cut -f1)
+                  if [ "$current" != "$RELEASE_SHA" ]; then
+                      echo "::error::main advanced during validation. Run this workflow manually on current main."
+                      exit 1
+                  fi
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+              with:
+                  node-version: 24
+                  registry-url: https://registry.npmjs.org
+            - name: Verify trusted-publishing CLI support
+              run: |
+                  node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) throw new Error("npm 11.5.1+ is required for trusted publishing");' "$(npm --version)"
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: npm-release
+                  path: release-artifacts/
+            - name: Publish unpublished versions with npm OIDC
+              run: node scripts/npm-release.mjs publish

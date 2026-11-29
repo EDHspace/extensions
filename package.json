@@ -20,7 +20,10 @@
     "scripts": {
         "build": "npm --prefix packages/ui run build && npm --prefix packages/api run build && npm --prefix packages/devkit run build && node packages/devkit/dist/cli.js build-all extensions",
         "check": "node packages/devkit/dist/cli.js check-all extensions",
-        "test": "npm --prefix packages/api test && npm --prefix packages/ui test && npm --prefix packages/devkit test",
+        "test": "npm --prefix packages/api test && npm --prefix packages/ui test && npm --prefix packages/devkit test && npm run test:release",
+        "test:release": "node --test scripts/npm-release.test.mjs",
+        "release:plan": "node scripts/npm-release.mjs plan",
+        "release:dry-run": "node scripts/npm-release.mjs dry-run",
         "typecheck": "npm --prefix packages/api run typecheck && npm --prefix packages/ui run typecheck && npm --prefix packages/devkit run typecheck",
         "dev": "npm run build && node packages/devkit/dist/cli.js dev",
         "build:sideload": "npm run build && node packages/devkit/dist/cli.js sideload",
