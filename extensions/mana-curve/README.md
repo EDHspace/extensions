@@ -19,8 +19,8 @@ To test your local changes inside the hosted site without private-source access:
 npm run build:sideload -- extensions/mana-curve
 ```
 
-Open a disposable test deck you own in EDHspace, then Workspace > Extensions.
-Upload `extensions/mana-curve/dist/sideload.edhspace-extension.json` through the
-development-bundle control and approve its permissions. Rebuild and upload again
-after changes. The build is temporary and runs in a sandboxed panel; it is not
+Open a disposable test deck you own in EDHspace, then Workspace > Extensions > Test an extension.
+In the dialog, upload `extensions/mana-curve/dist/sideload.edhspace-extension.json`
+and approve its permissions. Rebuild and reopen Manage test extension to upload
+your changes. The build is temporary and runs in a sandboxed panel; it is not
 added to the reviewed catalog. See the [sideloading guide](../../README.md#test-inside-edhspace).

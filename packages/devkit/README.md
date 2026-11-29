@@ -35,8 +35,9 @@ assets; no private site packages or local server are needed. Source, manifest,
 dependency, and import checks still apply. Native `build` outputs remain unchanged.
 The bootstrap renders mana/rules symbols as text tokens so shared UI does not
 request external images from the sandbox.
-Upload the file through Workspace > Extensions using an ordinary EDHspace account
-and a disposable owned test deck. Rebuild and upload again to iterate.
+Upload the file through Workspace > Extensions > Test an extension using an
+ordinary EDHspace account and a disposable owned test deck. Rebuild and reopen
+Manage test extension to upload your changes or remove the build.
 
 Sideload bundles are unreviewed code. The host must render them only in an opaque
 sandboxed iframe and keep grants, host actions, and network approvals outside it.

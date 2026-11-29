@@ -81,33 +81,87 @@ the host's dialog.
 ## Test inside EDHspace
 
 You can sideload a development build into the hosted site using an ordinary
-EDHspace account. You do not need access to the private application repository.
-Build the example or your own extension from this repository's root:
+EDHspace account. You need only this public repository, Node.js 22.12 or newer,
+and the npm version declared in `package.json`. No private source, admin access,
+private environment variables, or local site server are required.
+
+### 1. Generate the bundle
+
+During review of the unmerged sideloading PR, clone its branch:
+
+```sh
+git clone --branch feat/contributor-sideloading https://github.com/EDHspace/extensions.git edhspace-extensions
+cd edhspace-extensions
+```
+
+After the PR is merged, clone the repository normally without `--branch`.
+If you already have a checkout, use the PR branch before merge or update `main`
+after merge.
+
+From the repository root, install dependencies once, then generate the example:
 
 ```sh
 npm ci --ignore-scripts
 npm run build:sideload -- extensions/mana-curve
 ```
 
-In [EDHspace](https://edhspace.com), open a test deck you own, then
-**Workspace > Extensions** and choose the development-bundle upload. Select
-`extensions/mana-curve/dist/sideload.edhspace-extension.json`, review its
-permissions, and approve access to open its panel. The panel uses your approved
-deck and the site's supported host actions, rather than the workbench's mock data.
-The card-lookup example builds the same way with `extensions/card-lookup`.
+The command builds the SDK packages, validates the extension, and creates:
+
+```text
+extensions/mana-curve/dist/sideload.edhspace-extension.json
+```
+
+**This JSON file is what you upload**, not the extension folder, React source,
+or ordinary JavaScript build output. To build card lookup instead, run
+`npm run build:sideload -- extensions/card-lookup`; its file is
+`extensions/card-lookup/dist/sideload.edhspace-extension.json`.
+For your own extension, replace the path with `extensions/<your-name>`.
+
+### 2. Upload it in the site
+
+Sign in normally at [EDHspace](https://edhspace.com). Open **Workspace > Decks**
+and open a disposable test deck you own. Then choose
+**Extensions > Test an extension**.
+
+In the dialog, use **Extension bundle** to choose the generated JSON file.
+Check the displayed extension, author, and requested permissions.
+
+### 3. Open and approve the tool
+
+Choose the uploaded tool's **Open ...** button. In the access prompt, choose the
+permissions you want to grant, then select **Approve and open**. Uploading a file
+does not automatically grant access.
+
+The panel now uses your approved deck and the site's supported host actions,
+rather than the local workbench's mock data. API-connected extensions also ask
+for approval when they make a declared external request.
+
+### 4. Test changes or remove the upload
+
+Edit your extension and rerun the same `npm run build:sideload -- ...` command.
+In **Workspace > Extensions**, choose **Manage test extension** and upload the
+new JSON file. Replacement closes the old tools; reopen and approve the new build.
+
+Use **Remove uploaded extension** in that dialog to stop the test tools and
+revoke their access. Closing the dialog alone leaves loaded tools running.
+Leaving the workspace or refreshing the page discards the upload and its grants;
+upload it again to start another session.
+
+**Build tip:** use `build:sideload`, not just `build`. Normal builds clear `dist`,
+so rebuild the bundle you intend to upload if you build another example.
+
+### Testing limits
 
 Use a disposable test deck: uploaded code has not received maintainer review and
 can read any deck data you approve. It runs in an isolated, sandboxed frame, not
 in the site's application context. This does not make unreviewed code trustworthy.
 Never put secrets in a bundle or approve sensitive deck data.
 
-Rebuild and upload the new file to test changes. Development builds are temporary,
-are not published to other users, and are not restored after a page reload.
-Removing or replacing a build revokes its access; opening it again requires consent.
-Stop the local mock workbench if you no longer need it; sideloading needs no local
-server. The example components work unchanged in both experiences.
-Mana and rules symbols use readable text tokens in the isolated frame, without
-external image requests; native host card previews keep their normal appearance.
+Bundles stay in your browser's memory. They are not uploaded to the server,
+published to other users, or added to the reviewed catalog. The examples work
+unchanged in the workbench and the hosted site. Mana and rules symbols use
+readable text tokens inside the isolated frame; native host card previews keep
+their normal appearance.
 
 ## Create an extension
 

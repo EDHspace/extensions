@@ -13,8 +13,9 @@ limited to the permissions their feature actually needs.
    `npm run dev -- extensions/<your-name>`. It supplies synthetic data and rejects
    capabilities it has not implemented. To test in the hosted site's workspace,
    run `npm run build:sideload -- extensions/<your-name>` and upload the generated
-   file through Workspace > Extensions with an ordinary account and an owned
-   disposable test deck. No private application-source access is needed.
+   file through Workspace > Extensions > Test an extension with an ordinary
+   account and an owned disposable test deck. No private application-source
+   access is needed.
    See [sideloading](README.md#test-inside-edhspace) for consent and isolation limits.
 4. Run `npm run build`, `npm run typecheck`, `npm test`, and `npm run check`.
    Include focused tests for your algorithms and fixtures for loading, empty,
