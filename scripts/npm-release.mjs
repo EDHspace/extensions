@@ -174,7 +174,7 @@ export async function publishPlan(root, plan, {
         if (digest(tarball) !== pkg.sha256) {
             throw new Error(`Release tarball checksum mismatch for ${pkg.name}@${pkg.version}`);
         }
-        if (!dryRun && await isPublished(pkg)) {
+        if (await isPublished(pkg)) {
             console.log(`Already published; skipping ${pkg.name}@${pkg.version}`);
             continue;
         }

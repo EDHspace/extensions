@@ -43,14 +43,17 @@ Workspaces that remain private are excluded.
 
 The workflow installs without install scripts, builds, typechecks, tests, rebuilds
 clean distribution artifacts, checks extension policy, packs the selected packages,
-and dry-runs their publication. Rebuilding removes test-generated sideload bundles
+and dry-runs unpublished versions. Rebuilding removes test-generated sideload bundles
 from the published example packages.
 Only then can the separate **npm** environment job obtain publishing credentials.
 It publishes the same checksum-verified tarballs, in runtime/peer-dependency order,
 without installing dependencies or running package lifecycle scripts in that job.
 Stable versions use **latest**; prereleases use **next**.
 
-Already-published versions are skipped, never overwritten or retagged. Registry,
+Already-published versions are skipped in both publication previews and live
+publishing, never overwritten or retagged. npm rejects an existing version even
+with `publish --dry-run`; its artifact still passes build, test, packing, and
+checksum validation. Registry,
 authentication, validation, and publication errors fail the run visibly.
 Releases are serialized and are not cancelled mid-publication. If `main` advances
 while a run is validating or awaiting approval, the publish job refuses the stale
@@ -60,9 +63,9 @@ snapshot; use a manual run on current `main`.
 
 Go to **Actions > Publish npm packages > Run workflow**. Choose **main**.
 Leave **dry_run** checked to preview, or uncheck it to publish.
-Manual runs select all current public workspace versions; live runs skip versions
-already on npm. This also lets you publish the existing **0.2.0** release after the
-pipeline merges, without manufacturing another version bump.
+Manual runs select all current public workspace versions; both modes skip
+publication for versions already on npm. This also lets you catch up on current
+unpublished versions without manufacturing another version bump.
 
 npm publication is not atomic across packages. If a release fails partway through,
 fix the reported problem and run it manually again on current `main`. Previously
@@ -72,8 +75,10 @@ Never change the contents of an already-published version; bump it instead.
 ## Test before merging
 
 Pull requests touching the workflow, release script, package source, or manifests
-automatically run the validation job and dry-run **all** public packages. The
-publishing job is skipped: PR jobs have read-only GitHub permissions, no npm
+automatically build, test and pack **all** public packages, then dry-run publication
+of versions not already on npm. No placeholder version is invented to bypass
+npm's immutable-version checks. The live publishing job is skipped: PR jobs have
+read-only GitHub permissions, no npm
 environment, no publishing secrets, and no OIDC permission. First-time fork
 contributors may need a maintainer to approve Actions execution.
 

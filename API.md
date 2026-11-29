@@ -115,8 +115,9 @@ Hashes identify build outputs; they are not signatures or automatic trust.
 `build-all` cover every contribution directory. The manually triggered validation
 workflow and relevant PR checks install without lifecycle scripts, then build,
 typecheck, test and check policy using read-only permissions and no publication.
-PR release checks also pack and dry-run packages; live npm publishing is a
-separate `main`-only job described in [release instructions](RELEASING.md).
+PR release checks also pack packages and dry-run unpublished versions; live npm
+publishing is a separate `main`-only job described in
+[release instructions](RELEASING.md).
 Review changes to policy,
 official packages, dependencies and the static catalog separately from extension
 feature code.

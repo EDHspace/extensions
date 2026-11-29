@@ -173,13 +173,13 @@ test("registry absence is distinct from outages and unexpected metadata", async 
     );
 });
 
-test("dry-runs use verified tarballs and cannot publish or depend on registry availability", async (t) => {
+test("dry-runs use verified tarballs and cannot perform registry writes", async (t) => {
     const root = fixture(t);
     const plan = tarballs(root, [api, { ...ui, version: "0.3.0-beta.1" }]);
     const calls = [];
     await publishPlan(root, plan, {
         dryRun: true,
-        isPublished: () => { throw new Error("Dry-run must not check publication state"); },
+        isPublished: () => false,
         run: (args) => calls.push(args),
     });
     assert.equal(calls.length, 2);
@@ -205,6 +205,24 @@ test("a failed partial release can be retried without republishing completed ver
     await assert.rejects(publishPlan(root, plan, options), /Registry write failed/);
     await publishPlan(root, plan, options);
     assert.deepEqual(calls, [api.name, ui.name, ui.name]);
+});
+
+test("dry-runs skip published versions and surface registry-check failures", async (t) => {
+    const root = fixture(t);
+    const plan = tarballs(root, [api, ui]);
+    const calls = [];
+    await publishPlan(root, plan, {
+        dryRun: true,
+        isPublished: (pkg) => pkg.name === api.name,
+        run: (args) => calls.push(args),
+    });
+    assert.deepEqual(calls.map((args) => basename(args[1])), [plan[1].filename]);
+    assert.ok(calls[0].includes("--dry-run"));
+    await assert.rejects(publishPlan(root, plan, {
+        dryRun: true,
+        isPublished: () => { throw new Error("Registry check failed: HTTP 503"); },
+        run: () => assert.fail("A failed registry check must not attempt a preview"),
+    }), /Registry check failed: HTTP 503/);
 });
 
 test("corrupt or escaped tarballs fail before any registry write", async (t) => {
