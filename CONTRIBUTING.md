@@ -47,7 +47,10 @@ can be declared and bundled, but command execution is unavailable. Check the
 [capability reference](API.md#host-capabilities) before using an SDK method.
 
 Official packages, capability policy, and the application catalog need
-maintainer review. Validation runs locally or through the manually triggered
-GitHub workflow; opening a PR does not start Actions. Validation does not install extensions in production or publish npm
-packages. Never attach secrets, production accounts, or privileged tokens to
-unreviewed PR execution.
+maintainer review. Validation runs locally, through the manually triggered
+validation workflow, or automatically in the release workflow for relevant PRs.
+PR checks only validate and dry-run packages; they do not install extensions in
+production or publish to npm. Live publishing requires reviewed code on `main`
+and the configured npm environment and trusted publishers. See
+[release instructions](RELEASING.md). Never attach secrets, production accounts,
+or privileged tokens to unreviewed PR execution.

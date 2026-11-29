@@ -69,6 +69,9 @@ Open `http://127.0.0.1:5186`. The development workbench provides a sample deck,
 card inspection, and a light/dark theme switch. You do not need an EDHspace account.
 Stop the workbench with Ctrl+C.
 
+Maintainers: see [publishing npm packages](RELEASING.md) for automatic version-change
+releases, manual runs, trusted-publisher setup, and pre-merge dry-run checks.
+
 To try an API-connected extension instead:
 
 ```sh
