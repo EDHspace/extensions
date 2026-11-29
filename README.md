@@ -106,6 +106,8 @@ are not published to other users, and are not restored after a page reload.
 Removing or replacing a build revokes its access; opening it again requires consent.
 Stop the local mock workbench if you no longer need it; sideloading needs no local
 server. The example components work unchanged in both experiences.
+Mana and rules symbols use readable text tokens in the isolated frame, without
+external image requests; native host card previews keep their normal appearance.
 
 ## Create an extension
 

@@ -14,5 +14,6 @@ export { ActionPanel } from "./action-panel";
 export { DataTable } from "./data-table";
 export { ManaCost } from "./mana-cost";
 export { SymbolText } from "./symbol-text";
+export { SymbolRenderingProvider } from "./symbol-rendering-provider";
 export type { CardListItem } from "../types/card";
 export { ApiRequestDialog } from "./api-request-dialog";

@@ -33,6 +33,8 @@ upload. From the public repository root, use
 Each declared panel includes its own React/API/UI runtime, styles, and inlined
 assets; no private site packages or local server are needed. Source, manifest,
 dependency, and import checks still apply. Native `build` outputs remain unchanged.
+The bootstrap renders mana/rules symbols as text tokens so shared UI does not
+request external images from the sandbox.
 Upload the file through Workspace > Extensions using an ordinary EDHspace account
 and a disposable owned test deck. Rebuild and upload again to iterate.
 

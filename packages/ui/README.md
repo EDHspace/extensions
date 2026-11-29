@@ -29,6 +29,9 @@ Styles are opt-in and namespaced. Native usage inherits live `--set-*` tokens;
 standalone ThemeProvider accepts background, foreground, muted, accent, border
 and font. No theme reopen or animation is required. Mana images use
 `https://svgs.scryfall.io`; hosting CSP must permit that image origin.
+`SymbolRenderingProvider mode="text"` renders readable mana/rules tokens without
+external images. The sideload bootstrap enables this mode automatically; native
+and standalone rendering keep their existing image behavior.
 
 Controls have 44px targets, visible focus, wrapper-based gaps and wrapping.
 Fields associate labels with inputs; Notice announces status/errors.
