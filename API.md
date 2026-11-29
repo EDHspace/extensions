@@ -212,7 +212,7 @@ automatically retry an operation that may already have completed.
 
 ### Declaring and approving permissions
 
-The table lists **all 12 permission strings** recognized by SDK 0.2.0. Use the
+The table lists **all 12 permission strings** recognized by SDK 0.3.0. Use the
 exact permission names in the manifest's `permissions` array, not the SDK method
 names: for example, `workspace.open`, not `workspace.openPanel`.
 The source of truth is [`permissionSchema` and `methodPermissions`](packages/api/src/contracts.ts).
