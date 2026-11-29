@@ -1,0 +1,46 @@
+{
+    "name": "@edhspace-extension/sidebar-widths",
+    "private": true,
+    "version": "0.3.0",
+    "type": "module",
+    "title": "Sidebar width examples",
+    "description": "Compare host defaults and extension width hints without reading or changing deck data.",
+    "author": "EDHspace",
+    "icon": "assets/icon.svg",
+    "apiVersion": 1,
+    "permissions": [],
+    "panels": [
+        {
+            "id": "host-default",
+            "title": "Host default",
+            "entry": "src/index.tsx",
+            "location": "sidebar"
+        },
+        {
+            "id": "compact",
+            "title": "Compact sidebar",
+            "entry": "src/compact.tsx",
+            "location": "sidebar",
+            "defaultWidth": 240
+        },
+        {
+            "id": "wide",
+            "title": "Wide sidebar",
+            "entry": "src/wide.tsx",
+            "location": "sidebar",
+            "defaultWidth": 520
+        }
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/host-default.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "@edhspace/api": "^0.3.0",
+        "@edhspace/ui": "^0.3.0",
+        "react": "^19.0.0"
+    }
+}

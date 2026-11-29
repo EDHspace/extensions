@@ -52,6 +52,28 @@ it("calculates known probabilities and reports invalid models explicitly", () =>
         drawProbability({ population: 99, successes: 38, draws: NaN, atLeast: 1 })
     ).toThrow(RangeError);
 });
+it("preserves optional sidebar defaults without changing older panel declarations", () => {
+    expect(toExtensionManifest(pkg).panels[0]).not.toHaveProperty("defaultWidth");
+    expect(
+        toExtensionManifest({
+            ...pkg,
+            panels: [{ ...pkg.panels[0], location: "sidebar", defaultWidth: 360 }],
+        }).panels[0]
+    ).toMatchObject({ location: "sidebar", defaultWidth: 360 });
+});
+it("rejects invalid sidebar hints and unknown sizing fields", () => {
+    for (const defaultWidth of [159, 1201, 360.5, NaN, Infinity, "360", null]) {
+        expect(() =>
+            toExtensionManifest({
+                ...pkg,
+                panels: [{ ...pkg.panels[0], defaultWidth }],
+            })
+        ).toThrow();
+    }
+    expect(() =>
+        toExtensionManifest({ ...pkg, panels: [{ ...pkg.panels[0], minWidth: 200 }] })
+    ).toThrow();
+});
 it("plots quantities, unknown mana values and spell-front MDFCs but excludes commanders and land fronts", () => {
     expect(
         manaCurve([

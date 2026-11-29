@@ -59,6 +59,7 @@ connectSideload(${JSON.stringify(panel.id)}).then(connection => {
             format: "iife",
             platform: "browser",
             target: "es2022",
+            jsx: "automatic",
             minify: true,
             legalComments: "inline",
             define: { "process.env.NODE_ENV": '"production"' },

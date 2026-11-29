@@ -4,6 +4,10 @@ Read-only extension using `@edhspace/api` and `@edhspace/ui`.
 Requests one deck read and permission-gated native card inspection; never saves
 or changes the deck.
 
+SDK 0.3.0 requests a desktop sidebar with `defaultWidth: 360` in `package.json`.
+On a supporting host, drag its divider to resize; on phones, choose it in **Active tool**.
+The mock workbench previews the component, not the site's responsive layout.
+
 The curve counts quantities and excludes commanders/land fronts. Draw probability
 uses sampling without replacement and no mulligans. The default model counts the
 library and its land-front cards, excluding commanders; controls can adjust the

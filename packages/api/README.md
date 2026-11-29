@@ -24,7 +24,7 @@ methods from capabilities actually supported by EDHspace.
 the card currently displayed in another gallery. See
 [selection semantics](../../API.md#what-counts-as-a-selected-card) for empty results,
 context bindings, and the current lack of gallery-navigation events.
-Panels declare workbench/sidebar placement, not width constraints; see
+Panels declare workbench/sidebar placement and an optional desktop `defaultWidth`; see
 [panel placement and sizing](../../API.md#panel-placement-and-sizing).
 
 `@edhspace/api/host` is **host-only**: ExtensionSession binds grants to a current

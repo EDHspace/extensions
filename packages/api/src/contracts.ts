@@ -124,6 +124,7 @@ export const preferenceSchema = z
             preference.options.some((option) => option.value === preference.default),
         "Default must be a declared option."
     );
+export const panelDefaultWidthSchema = z.number().int().min(160).max(1200);
 export const extensionManifestSchema = z
     .strictObject({
         id,
@@ -142,6 +143,7 @@ export const extensionManifestSchema = z
                     id,
                     title: text,
                     location: z.enum(["workspace", "sidebar"]).optional(),
+                    defaultWidth: panelDefaultWidthSchema.optional(),
                 })
             )
             .min(1)

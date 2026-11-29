@@ -13,7 +13,7 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
 ```json
 {
     "name": "@edhspace-extension/mana-curve",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "type": "module",
     "publishConfig": {
         "access": "public",
@@ -42,8 +42,8 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
         "./package.json": "./package.json"
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.2.0",
-        "@edhspace/ui": "^0.2.0",
+        "@edhspace/api": "^0.3.0",
+        "@edhspace/ui": "^0.3.0",
         "react": "^19.0.0"
     }
 }
@@ -59,46 +59,55 @@ buildable manifest.
 
 ## Panel placement and sizing
 
-In SDK 0.2.0, a panel declares `id`, `title`, `entry`, and `location`.
-`location` defaults to `"workspace"`; `"sidebar"` requests the host's dedicated
-sidebar instead:
+SDK 0.3.0 adds an optional `defaultWidth` hint to panel declarations.
+`location` defaults to `"workspace"`; `"sidebar"` requests a companion column
+on desktop and a full-width tool view on phones:
 
 ```json
 {
     "id": "card-thesaurus",
     "title": "Card thesaurus",
     "entry": "src/index.tsx",
-    "location": "workspace"
+    "location": "sidebar",
+    "defaultWidth": 360
 }
 ```
 
 This is one entry in the manifest's `panels` array, not a complete package.
 
-**Extensions cannot set their host panel's width, minimum width, maximum width,
-or a percentage of the workspace.** `width`, `minWidth`, and `maxWidth` are not
-supported panel fields; adding them inside `panels` fails strict validation.
-`api.workspace.openPanel(panelId, location)` likewise accepts no sizing options.
-It opens or focuses the extension's own declared panel. If that same-deck panel
-already exists, the host focuses it rather than moving or resizing it.
+`defaultWidth` is an integer in **CSS pixels**, from **160 to 1200**. It is a
+starting preference, not a guaranteed width or an extension-enforced minimum.
+Without a hint, EDHspace starts at 20rem (320px with its default text size).
+The supporting EDHspace host clamps it to available desktop space, reserves
+room for the main view, and lets the user drag the divider or use Left/Right
+arrow keys. Shift changes width in larger steps; Home/End reach the limits;
+Enter or double-click restores the extension's default.
 
-In the current desktop EDHspace layout:
+User choices override the hint per tool. Reviewed tools retain that choice in
+the saved workspace; uploaded tools retain it only during the current workspace
+session. Older declarations without the hint continue to work.
 
-- `"sidebar"` uses a separate CSS-grid column, capped at the smaller of `14rem`
-  and `30vw`. It is not a Dockview split and does not open at 50% width.
-- `"workspace"` uses the Dockview workbench, where users can arrange tabs into
-  split groups and drag dividers to resize them. The host currently applies a
-  220px minimum width to docked panels; this is not an extension setting.
-- To leave a narrow sidebar, open the tool's **...** menu and choose **Move to
-  workbench**, then arrange its tab beside the other tool. For a wide form,
-  prefer `"location": "workspace"` in the manifest.
+At phone widths (currently 760px or less), **there is no companion column or
+resize handle**. Choose the extension in **Active tool** to use the available
+content width. The desktop hint is ignored; returning to desktop restores the
+desktop sizing preference without restarting the extension.
 
-Host layout behavior is not a configurable SDK sizing contract. Phone layouts
-may move sidebar tools into the workbench. Extensions receive neither the
-Dockview API nor access to the parent layout. In a sideload, CSS only styles the
-isolated document: setting a root `min-width` cannot widen the host column and
-may just introduce overflow. Keep content responsive within the space provided.
-Preferred/minimum/maximum width hints would require SDK and host changes; they
-are not available in 0.2.0.
+`"workspace"` panels still use Dockview: users arrange tabs into split groups
+and resize them there. `defaultWidth` does not control Dockview group sizes.
+The tool's **... → Move to workbench / Move to sidebar** menu changes placement.
+`api.workspace.openPanel(panelId, location)` accepts no runtime sizing options;
+it focuses an existing same-deck panel rather than moving or resizing it.
+
+`width`, `minWidth`, `maxWidth`, and percentages are not supported panel fields
+and fail strict validation. Extensions receive neither the Dockview API nor
+parent-layout access. Keep content responsive; iframe CSS cannot widen its host.
+
+**Compatibility:** SDK 0.2.0 does not accept `defaultWidth`, and older hosts may
+reject bundles containing it. Use SDK 0.3.0 and a host with sidebar sizing
+support. The bundled mana-curve example demonstrates a 360px default.
+
+For side-by-side tests of host defaults, compact and wide hints, build the
+[sidebar width examples](examples/sidebar-widths/README.md).
 
 ## Validation and builds
 
