@@ -49,8 +49,12 @@ data, the site router, or the Dockview instance. Global navigation changes,
 changes to other tools, networking outside the SDK, and direct browser storage are outside
 the [contribution policy](CONTRIBUTING.md).
 
-Check the [capability reference](API.md#host-capabilities) for permissions and
-available host methods before choosing a feature.
+Check the [complete permission reference](API.md#host-capabilities) for all
+recognized permissions, what they grant, and which methods EDHspace implements.
+For context-aware tools, read [what counts as a selected card](API.md#what-counts-as-a-selected-card):
+`selection.read` is not a subscription to the card currently shown in a gallery.
+See [panel placement and sizing](API.md#panel-placement-and-sizing) for sidebar
+limits, workbench resizing, and why extensions cannot declare min/max widths.
 
 ## Run the example
 
