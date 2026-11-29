@@ -27,7 +27,7 @@
     "scripts": {
         "build": "tsup",
         "typecheck": "tsc --noEmit",
-        "test": "vitest run"
+        "test": "vitest run --maxWorkers=1"
     },
     "dependencies": {
         "@edhspace/api": "^0.1.0",
