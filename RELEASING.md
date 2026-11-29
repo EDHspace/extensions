@@ -37,8 +37,9 @@ Submit and merge a reviewed PR to **main**.
 **Publish npm packages** starts when a push to `main` touches the root or a
 workspace manifest. It compares workspace names and versions against the commit
 before the entire push, not just the last commit. Metadata-only edits or a
-root-only version bump do not publish anything. New public workspaces are included;
-private workspaces are excluded.
+root-only version bump do not publish anything. New public workspaces are included,
+as are previously private workspaces made public without a version bump.
+Workspaces that remain private are excluded.
 
 The workflow installs without install scripts, builds, typechecks, tests, rebuilds
 clean distribution artifacts, checks extension policy, packs the selected packages,

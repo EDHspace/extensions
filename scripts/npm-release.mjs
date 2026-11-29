@@ -85,7 +85,7 @@ export function selectPackages(packages, event, previous = new Map()) {
         packages.filter((pkg) => {
             if (event !== "push") return true;
             const old = previous.get(pkg.directory);
-            return old?.name !== pkg.name || old?.version !== pkg.version;
+            return old?.private === true || old?.name !== pkg.name || old?.version !== pkg.version;
         }),
     );
 }

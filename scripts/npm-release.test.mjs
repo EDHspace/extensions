@@ -75,6 +75,24 @@ test("manual and PR previews select all packages, even unchanged versions", () =
     assert.throws(() => selectPackages([api], "pull_request_target"), /Unsupported release event/);
 });
 
+test("push selection includes newly public workspaces without a name or version change", (t) => {
+    const root = fixture(t);
+    const previous = new Map([
+        [api.directory, { ...api, private: true }],
+        [ui.directory, ui],
+    ]);
+    workspace(root, ui);
+    for (const visibility of [{}, { private: false }]) {
+        workspace(root, { ...api, ...visibility });
+        assert.deepEqual(
+            selectPackages(collectPackages(root), "push", previous).map((pkg) => pkg.name),
+            [api.name],
+        );
+    }
+    workspace(root, { ...api, private: true });
+    assert.deepEqual(selectPackages(collectPackages(root), "push", previous), []);
+});
+
 test("runtime, optional, and peer dependencies precede consumers; dev-only cycles are ignored", () => {
     const devkit = {
         name: "@edhspace/devkit",
