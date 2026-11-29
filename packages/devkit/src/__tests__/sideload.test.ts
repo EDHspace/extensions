@@ -4,6 +4,19 @@ import path from "node:path";
 import { sideloadBundleSchema } from "@edhspace/api/sideload";
 import { buildSideloadExtension } from "../sideload";
 
+it("bundles private width examples with distinct hints and no requested capabilities", async () => {
+    const root = path.resolve(import.meta.dirname, "../../../../examples/sidebar-widths");
+    const result = await buildSideloadExtension(root);
+    const bundle = sideloadBundleSchema.parse(JSON.parse(await readFile(result.output, "utf8")));
+    expect(bundle.manifest.permissions).toEqual([]);
+    expect(bundle.manifest.panels.map(({ id, defaultWidth }) => [id, defaultWidth])).toEqual([
+        ["host-default", undefined],
+        ["compact", 240],
+        ["wide", 520]
+    ]);
+    expect(bundle.panels.map(({ id }) => id)).toEqual(["host-default", "compact", "wide"]);
+}, 30_000);
+
 it.each(["mana-curve", "card-lookup"])(
     "builds %s into an uploadable panel with its own runtime and unchanged source",
     async (name) => {

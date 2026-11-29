@@ -49,8 +49,12 @@ data, the site router, or the Dockview instance. Global navigation changes,
 changes to other tools, networking outside the SDK, and direct browser storage are outside
 the [contribution policy](CONTRIBUTING.md).
 
-Check the [capability reference](API.md#host-capabilities) for permissions and
-available host methods before choosing a feature.
+Check the [complete permission reference](API.md#host-capabilities) for all
+recognized permissions, what they grant, and which methods EDHspace implements.
+For context-aware tools, read [what counts as a selected card](API.md#what-counts-as-a-selected-card):
+`selection.read` is not a subscription to the card currently shown in a gallery.
+See [panel placement and sizing](API.md#panel-placement-and-sizing) for desktop
+`defaultWidth` hints, user resizing, mobile tool views, and host-owned limits.
 
 ## Run the example
 
@@ -80,6 +84,11 @@ npm run dev -- extensions/card-lookup
 
 No external API request happens until you choose **Look up card** and approve
 the host's dialog.
+
+For host-default, compact (240px), and wide (520px) companion tools, see the
+[sidebar width examples](examples/sidebar-widths/README.md). They include counters
+and notes for checking resize and mobile state retention. Width hints need a host
+with SDK 0.3.0 sidebar support; the mock workbench does not emulate sidebar sizing.
 
 ## Test inside EDHspace
 

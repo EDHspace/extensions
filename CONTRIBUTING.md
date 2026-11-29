@@ -44,7 +44,12 @@ selectors or place overlapping labels on card names or mana costs.
 
 Preferences are read-only and return their manifest defaults. Command entries
 can be declared and bundled, but command execution is unavailable. Check the
-[capability reference](API.md#host-capabilities) before using an SDK method.
+[complete permission reference](API.md#host-capabilities) before using an SDK
+method. Declare only required, supported capabilities; declarations are not
+grants. Read the [selection semantics](API.md#what-counts-as-a-selected-card)
+before relying on `selection.read` to follow another tool's card navigation.
+Use responsive layouts and the documented [panel placement options](API.md#panel-placement-and-sizing):
+the SDK does not accept panel width/minimum/maximum width fields.
 
 Official packages, capability policy, and the application catalog need
 maintainer review. Validation runs locally, through the manually triggered

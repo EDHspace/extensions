@@ -16,7 +16,16 @@ lookup, declared workspace panels, notifications, JSON storage and preferences.
 Each method maps to a permission and strict request/result schema. Mutation
 conveniences require a prior deck read; applied receipts require revision/undo
 and advance the client's revision. Method availability depends on the host;
-check the capability reference before using an action.
+check the [complete permission reference](../../API.md#host-capabilities) before
+using an action. It documents all 12 permission strings and distinguishes SDK
+methods from capabilities actually supported by EDHspace.
+
+`selection.read` reads approved-deck cards in shared workspace selection, **not**
+the card currently displayed in another gallery. See
+[selection semantics](../../API.md#what-counts-as-a-selected-card) for empty results,
+context bindings, and the current lack of gallery-navigation events.
+Panels declare workbench/sidebar placement and an optional desktop `defaultWidth`; see
+[panel placement and sizing](../../API.md#panel-placement-and-sizing).
 
 `@edhspace/api/host` is **host-only**: ExtensionSession binds grants to a current
 resource/account generation, validates DTOs and enforces size, replay, rate and

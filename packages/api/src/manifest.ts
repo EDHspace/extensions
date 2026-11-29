@@ -5,6 +5,7 @@ import {
     permissionSchema,
     preferenceSchema,
     networkEndpointSchema,
+    panelDefaultWidthSchema,
 } from "./contracts";
 
 const label = z.string().trim().min(1).max(300);
@@ -20,6 +21,7 @@ const panel = z.strictObject({
     title: label,
     entry: relativeFile.refine((value) => value.endsWith(".tsx")),
     location: z.enum(["workspace", "sidebar"]).default("workspace"),
+    defaultWidth: panelDefaultWidthSchema.optional(),
 });
 export const extensionPackageSchema = z
     .object({
@@ -77,7 +79,12 @@ export function toExtensionManifest(value: unknown) {
         author: pkg.author,
         permissions: pkg.permissions,
         preferences: pkg.preferences,
-        panels: pkg.panels.map(({ id, title, location }) => ({ id, title, location })),
+        panels: pkg.panels.map(({ id, title, location, defaultWidth }) => ({
+            id,
+            title,
+            location,
+            ...(defaultWidth === undefined ? {} : { defaultWidth }),
+        })),
         commands: pkg.commands.map(({ id, title }) => ({ id, title })),
         network: pkg.network,
     });

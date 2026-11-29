@@ -1,6 +1,6 @@
 {
     "name": "@edhspace/api",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "type": "module",
     "sideEffects": false,
     "description": "Typed capability API for curated native EDHspace extensions",
@@ -66,7 +66,7 @@
         }
     },
     "devDependencies": {
-        "@edhspace/ui": "^0.2.0",
+        "@edhspace/ui": "^0.3.0",
         "@types/node": "^20.10.0",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.4",

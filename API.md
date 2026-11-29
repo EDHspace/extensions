@@ -13,7 +13,7 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
 ```json
 {
     "name": "@edhspace-extension/mana-curve",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "type": "module",
     "publishConfig": {
         "access": "public",
@@ -42,8 +42,8 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
         "./package.json": "./package.json"
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.1.0",
-        "@edhspace/ui": "^0.1.0",
+        "@edhspace/api": "^0.3.0",
+        "@edhspace/ui": "^0.3.0",
         "react": "^19.0.0"
     }
 }
@@ -57,6 +57,58 @@ defaults must name a declared option. Npm fields such as scripts, files and
 license remain ordinary metadata. See the reference package for a complete
 buildable manifest.
 
+## Panel placement and sizing
+
+SDK 0.3.0 adds an optional `defaultWidth` hint to panel declarations.
+`location` defaults to `"workspace"`; `"sidebar"` requests a companion column
+on desktop and a full-width tool view on phones:
+
+```json
+{
+    "id": "card-thesaurus",
+    "title": "Card thesaurus",
+    "entry": "src/index.tsx",
+    "location": "sidebar",
+    "defaultWidth": 360
+}
+```
+
+This is one entry in the manifest's `panels` array, not a complete package.
+
+`defaultWidth` is an integer in **CSS pixels**, from **160 to 1200**. It is a
+starting preference, not a guaranteed width or an extension-enforced minimum.
+Without a hint, EDHspace starts at 20rem (320px with its default text size).
+The supporting EDHspace host clamps it to available desktop space, reserves
+room for the main view, and lets the user drag the divider or use Left/Right
+arrow keys. Shift changes width in larger steps; Home/End reach the limits;
+Enter or double-click restores the extension's default.
+
+User choices override the hint per tool. Reviewed tools retain that choice in
+the saved workspace; uploaded tools retain it only during the current workspace
+session. Older declarations without the hint continue to work.
+
+At phone widths (currently 760px or less), **there is no companion column or
+resize handle**. Choose the extension in **Active tool** to use the available
+content width. The desktop hint is ignored; returning to desktop restores the
+desktop sizing preference without restarting the extension.
+
+`"workspace"` panels still use Dockview: users arrange tabs into split groups
+and resize them there. `defaultWidth` does not control Dockview group sizes.
+The tool's **... → Move to workbench / Move to sidebar** menu changes placement.
+`api.workspace.openPanel(panelId, location)` accepts no runtime sizing options;
+it focuses an existing same-deck panel rather than moving or resizing it.
+
+`width`, `minWidth`, `maxWidth`, and percentages are not supported panel fields
+and fail strict validation. Extensions receive neither the Dockview API nor
+parent-layout access. Keep content responsive; iframe CSS cannot widen its host.
+
+**Compatibility:** SDK 0.2.0 does not accept `defaultWidth`, and older hosts may
+reject bundles containing it. Use SDK 0.3.0 and a host with sidebar sizing
+support. The bundled mana-curve example demonstrates a 360px default.
+
+For side-by-side tests of host defaults, compact and wide hints, build the
+[sidebar width examples](examples/sidebar-widths/README.md).
+
 ## Validation and builds
 
 The CLI validates manifests and strict TypeScript, rejects private/undeclared
@@ -64,15 +116,18 @@ imports, nonliteral dynamic imports, direct browser globals, escaping paths and
 symlinks, and bundles reviewed code using esbuild. React/API/UI imports remain
 external in the ESM artifact. It emits declarations and `dist/build.json` with
 artifact byte counts, SHA-256 hashes, API version and normalized manifest.
-Each emitted file must fit 256 KiB. Retain all generated assets and shared chunks.
+Each ordinary emitted file must fit 256 KiB. Retain all generated assets and shared chunks.
 Hashes identify build outputs; they are not signatures or automatic trust.
 
 `edhspace check <directory>`, `edhspace build <directory>`, and
 `edhspace dev <directory>` serve individual contributors. `check-all` and
-`build-all` cover every contribution directory. The manually triggered GitHub
-workflow installs without lifecycle scripts, then builds, typechecks, tests and
-checks policy using read-only permissions, no secrets and no publication.
-Pull requests do not start the workflow. Review changes to policy,
+`build-all` cover every contribution directory. The manually triggered validation
+workflow and relevant PR checks install without lifecycle scripts, then build,
+typecheck, test and check policy using read-only permissions and no publication.
+PR release checks also pack packages and dry-run unpublished versions; live npm
+publishing is a separate `main`-only job described in
+[release instructions](RELEASING.md).
+Review changes to policy,
 official packages, dependencies and the static catalog separately from extension
 feature code.
 
@@ -155,23 +210,73 @@ automatically retry an operation that may already have completed.
 
 ## Host capabilities
 
-| SDK surface                                 | Permission                     | EDHspace support                                                                        |
-| ------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
-| `deck.read`, `useActiveDeck`                | `deck.read`                    | One approved owned deck                                                                 |
-| `selection.read`, `useSelectedCards`        | `selection.read`               | Selected cards in that deck                                                             |
-| `cards.inspect`                             | `cards.inspect`                | Native hover previews/gallery; membership checked                                       |
-| `workspace.openPanel`                       | `workspace.open`               | Own declared panels; focus an existing same-deck panel or create a scoped panel/sidebar |
-| `notifications.show`                        | `notifications.show`           | Native status/error notice                                                              |
-| `preferences.get`                           | `preferences.read`             | Manifest defaults                                                                       |
-| `network.request`                           | `network.request`              | Declared HTTPS APIs, explicit request consent, browser CORS                             |
-| `deck.propose`, add/remove/tag conveniences | `deck.propose`                 | Unavailable                                                                             |
-| `cards.search`, `cards.getByName`           | `cards.search`                 | Unavailable                                                                             |
-| `storage.get/set`, `preferences.set`        | Corresponding read/write grant | Unavailable                                                                             |
+### Declaring and approving permissions
 
-Unavailable methods reject with an `unavailable` error. Command declarations
-can be built, but command execution is unavailable. The local workbench provides
-sample deck reads, inspection, and preference defaults, without accounts or persistence.
-It also provides the same API-request approval dialog as the native host.
+The table lists **all 12 permission strings** recognized by SDK 0.3.0. Use the
+exact permission names in the manifest's `permissions` array, not the SDK method
+names: for example, `workspace.open`, not `workspace.openPanel`.
+The source of truth is [`permissionSchema` and `methodPermissions`](packages/api/src/contracts.ts).
+
+A declaration requests access; it does not grant it. Uploading a bundle grants
+nothing. The user chooses supported permissions in **Approve and open**, and
+`api.permissions` contains the grants for that client. Request only what the
+feature needs. `selection.read` does not require declaring `deck.read` unless
+the extension also needs the full deck, and pure calculations need no grants.
+
+| Permission | SDK methods/hooks | What access means | Current EDHspace support |
+| ---------- | ----------------- | ----------------- | ------------------------ |
+| `deck.read` | `api.deck.read()`, `useActiveDeck()` | Read the approved deck's ID, name, format, revision and bounded card DTOs; no private notes or credentials | Yes; one approved owned deck/version, not arbitrary decks |
+| `selection.read` | `api.selection.read()`, `useSelectedCards()` | Read selected workspace card objects that belong to the approved deck | Yes; context selection, **not** the currently viewed gallery card; see below |
+| `deck.propose` | `api.deck.propose()`, `addCard()`, `removeCard()`, `applyTags()` | Submit a revision-checked deck-change proposal; only an `applied` receipt means saved | **Unavailable**; declaring it does not enable editing |
+| `cards.inspect` | `api.cards.inspect(cardId)`, host-integrated card previews | Open native card details/inspection for an approved-deck card ID | Yes; deck membership is checked; not a card-navigation subscription |
+| `cards.search` | `api.cards.search()`, `api.cards.getByName()` | Search or look up card DTOs through the host | **Unavailable**; external lookup instead requires a declared API and `network.request` |
+| `workspace.open` | `api.workspace.openPanel(panelId, location?)` | Open/focus this extension's own declared panel in the workbench or sidebar | Yes; no arbitrary routes/components, other extensions, or width control |
+| `notifications.show` | `api.notifications.show(message, kind?)` | Display a native info, success or error notice | Yes |
+| `storage.read` | `api.storage.get(key)` | Read extension-scoped persisted JSON | **Unavailable**; no persistent extension storage |
+| `storage.write` | `api.storage.set(key, value)` | Save extension-scoped JSON | **Unavailable**; do not substitute browser storage |
+| `preferences.read` | `api.preferences.get()` | Read declared preference values | Yes, **manifest defaults only**, not user-saved settings |
+| `preferences.write` | `api.preferences.set(key, value)` | Save a declared preference | **Unavailable**; preferences are read-only |
+| `network.request` | `api.network.request({ endpoint, ... })` | Request JSON from declared HTTPS APIs | Yes; capability grant **plus** host request consent, with browser CORS; see [external requests](#external-requests) |
+
+The SDK surface is broader than the site's current adapter. Unsupported
+permissions are disabled in native consent. A call without its grant rejects
+with `denied`; a granted method without a host handler rejects with `unavailable`.
+Handle those errors visibly instead of assuming that a declared permission
+means the host implements the method. Grants end on revocation or scope/account
+changes; do not retain a usable client afterward.
+
+Command declarations can be built, but command execution is unavailable.
+The local workbench uses synthetic deck data, mock inspection, preference defaults,
+and an empty selection (`[]`); it does not reproduce the site's selection UI.
+It provides the same API-request approval dialog, without accounts or persistence.
+
+### What counts as a selected card?
+
+`selection.read` reads the selection in the extension panel's resolved
+**workspace context**. EDHspace keeps card objects from that selection, matches
+their names against the approved deck, and returns the matching deck card DTOs.
+Cards outside that deck and non-card objects are omitted. Returned IDs and
+quantities come from the approved deck, not the selected printing or the number
+of selected copies. No selection means an empty array, not a fallback card.
+
+The workspace **Tags** tool's card checkboxes currently publish shared card
+selection. A sideload following shared deck context can read that selection.
+Independent/pinned deck-only bindings do not carry shared selection and can
+therefore return `[]` even when another tool has checked cards.
+
+**Hovering a card, opening its gallery, or navigating the gallery's previous/next
+arrows does not currently publish that card as workspace selection.** A text
+field or selected item inside the extension is also not host selection.
+`useSelectedCards()` refreshes when the host supplies a revision/selection change;
+it does not turn gallery navigation into a selection event. The SDK has no
+current-inspected-card getter, selection setter, or gallery-navigation subscription.
+`cards.inspect` opens details; it does not provide those missing events.
+
+For a card-thesaurus tool, use an extension-owned picker populated through
+`deck.read`, or react to actual shared selections through `useSelectedCards()`.
+Automatically following the card currently shown in another native gallery
+would require a new host integration/API, rather than an extra permission in
+today's manifest.
 
 ## External requests
 
