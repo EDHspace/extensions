@@ -29,6 +29,13 @@ and `NetworkApprovalQueue` from the host entrypoint to require visible consent.
 GET consent can last for one session; POST always prompts. Calls omit credentials
 and reject redirects. Public services must support browser CORS.
 
+Development builds use `@edhspace/api/sideload` to connect an isolated iframe to
+the same capability API over a private message port. The devkit supplies the
+bootstrap; extension components keep using the hooks above. Host integrations
+validate the bundle, own consent and session lifetimes, and never execute
+uploaded code in the application context. See the
+[sideloading contract](../../API.md#development-sideloads).
+
 See the [API reference](../../API.md) for manifest fields, interfaces and
 available host capabilities. Unsupported host methods reject explicitly.
 
