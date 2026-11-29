@@ -4,19 +4,24 @@ import { devExtension } from "./dev";
 import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { inspectDependency } from "./dependencies";
+import { buildSideloadExtension } from "./sideload";
 
 const [command, directory] = process.argv.slice(2);
 try {
     if (
         !directory ||
-        !["build", "check", "dev", "build-all", "check-all", "inspect-dependency"].includes(command)
+        !["build", "check", "dev", "sideload", "build-all", "check-all", "inspect-dependency"].includes(command)
     )
         throw new Error(
-            "Usage: edhspace <check|build|dev> <extension-directory>, <check-all|build-all> <extensions-directory>, or inspect-dependency <installed-package-directory>"
+            "Usage: edhspace <check|build|dev|sideload> <extension-directory>, <check-all|build-all> <extensions-directory>, or inspect-dependency <installed-package-directory>"
         );
     if (command === "inspect-dependency")
         console.log(JSON.stringify(await inspectDependency(directory), null, 2));
     else if (command === "dev") await devExtension(directory);
+    else if (command === "sideload") {
+        const result = await buildSideloadExtension(directory);
+        console.log(`Sideload bundle: ${result.output}`);
+    }
     else {
         let directories = [directory];
         if (command.endsWith("-all")) {

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button, CardList, Field, PanelLayout, CardPreviewProvider } from "../index";
+import {
+    Button, CardList, Field, PanelLayout, CardPreviewProvider,
+    ManaCost, SymbolText, SymbolRenderingProvider,
+} from "../index";
 
 describe("extension UI", () => {
     it("renders safe card names, quantities and accessible mana costs", () => {
@@ -46,5 +49,20 @@ describe("extension UI", () => {
         expect(markup).toContain('<a href="#preview">Sol Ring</a>');
         expect(markup).toContain('aria-label="Mana cost {1}"');
         expect(markup).not.toContain('type="button"');
+    });
+    it("renders sideload mana and rules symbols without external image requests", () => {
+        const markup = renderToStaticMarkup(
+            <SymbolRenderingProvider mode="text">
+                <ManaCost cost="{2}{W/U}" />
+                <SymbolText text="{T}: Add {C}." />
+            </SymbolRenderingProvider>
+        );
+        expect(markup).toContain('aria-label="Mana cost {2}{W/U}"');
+        expect(markup).toContain("<span>{W/U}</span>");
+        expect(markup).toContain("<span>{T}</span>");
+        expect(markup).not.toContain("<img");
+        expect(markup).not.toContain("https:");
+        const native = renderToStaticMarkup(<ManaCost cost="{W}" />);
+        expect(native).toContain('src="https://svgs.scryfall.io/card-symbols/W.svg"');
     });
 });

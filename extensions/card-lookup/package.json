@@ -1,6 +1,6 @@
 {
     "name": "@edhspace-extension/card-lookup",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "type": "module",
     "license": "ISC",
     "repository": {
@@ -60,11 +60,11 @@
         "dev": "edhspace dev ."
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.1.0",
-        "@edhspace/ui": "^0.1.0",
+        "@edhspace/api": "^0.2.0",
+        "@edhspace/ui": "^0.2.0",
         "react": "^19.0.0"
     },
     "devDependencies": {
-        "@edhspace/devkit": "^0.1.0"
+        "@edhspace/devkit": "^0.2.0"
     }
 }

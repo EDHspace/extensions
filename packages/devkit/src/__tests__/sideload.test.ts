@@ -1,0 +1,25 @@
+import { expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { sideloadBundleSchema } from "@edhspace/api/sideload";
+import { buildSideloadExtension } from "../sideload";
+
+it.each(["mana-curve", "card-lookup"])(
+    "builds %s into an uploadable panel with its own runtime and unchanged source",
+    async (name) => {
+        const root = path.resolve(import.meta.dirname, "../../../../extensions", name);
+        const source = await readFile(path.join(root, "src/index.tsx"), "utf8");
+        const result = await buildSideloadExtension(root);
+        const bundle = sideloadBundleSchema.parse(JSON.parse(await readFile(result.output, "utf8")));
+        expect(bundle.manifest.id).toBe(result.manifest.id);
+        expect(bundle.panels.map((panel) => panel.id)).toEqual(
+            result.manifest.panels.map((panel) => panel.id)
+        );
+        expect(bundle.panels[0].javascript).toContain("edhspace-sideload");
+        expect(bundle.panels[0].javascript).not.toMatch(/\bimport\s*[\{*]/);
+        expect(bundle.panels[0].css).toContain(".edhspace-ui");
+        expect(bundle.panels[0].javascript).toContain("@license React");
+        expect(await readFile(path.join(root, "src/index.tsx"), "utf8")).toBe(source);
+    },
+    30_000
+);
