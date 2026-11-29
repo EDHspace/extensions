@@ -123,7 +123,8 @@ Sign in normally at [EDHspace](https://edhspace.com). Open **Workspace > Decks**
 and open a disposable test deck you own. Then choose
 **Extensions > Test an extension**.
 
-In the dialog, use **Extension bundle** to choose the generated JSON file.
+In the dialog, use **Extension bundle** to choose the generated JSON file,
+or drag and drop that one file into the outlined upload area.
 Check the displayed extension, author, and requested permissions.
 
 ### 3. Open and approve the tool
@@ -153,9 +154,12 @@ so rebuild the bundle you intend to upload if you build another example.
 ### Testing limits
 
 Use a disposable test deck: uploaded code has not received maintainer review and
-can read any deck data you approve. It runs in an isolated, sandboxed frame, not
-in the site's application context. This does not make unreviewed code trustworthy.
+can read or share any deck data you approve. It runs in an isolated, sandboxed
+frame, not in the site's application context. This does not make unreviewed code
+trustworthy.
 Never put secrets in a bundle or approve sensitive deck data.
+Treat approved data as potentially exportable even if network access is denied:
+an iframe can navigate itself to an external URL.
 
 Bundles stay in your browser's memory. They are not uploaded to the server,
 published to other users, or added to the reviewed catalog. The examples work

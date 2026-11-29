@@ -19,7 +19,7 @@ To test inside the hosted site using an ordinary account:
 npm run build:sideload -- extensions/card-lookup
 ```
 
-Open an owned test deck, go to Workspace > Extensions > Test an extension, and upload
+Open an owned test deck, go to Workspace > Extensions > Test an extension, and choose or drop
 `extensions/card-lookup/dist/sideload.edhspace-extension.json` in the dialog.
 Approve its permissions; individual API requests still use the site's consent
 dialog. Rebuild and reopen Manage test extension to upload your changes.

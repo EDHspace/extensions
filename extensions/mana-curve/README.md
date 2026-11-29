@@ -20,7 +20,7 @@ npm run build:sideload -- extensions/mana-curve
 ```
 
 Open a disposable test deck you own in EDHspace, then Workspace > Extensions > Test an extension.
-In the dialog, upload `extensions/mana-curve/dist/sideload.edhspace-extension.json`
+In the dialog, choose or drop `extensions/mana-curve/dist/sideload.edhspace-extension.json`
 and approve its permissions. Rebuild and reopen Manage test extension to upload
 your changes. The build is temporary and runs in a sandboxed panel; it is not
 added to the reviewed catalog. See the [sideloading guide](../../README.md#test-inside-edhspace).
