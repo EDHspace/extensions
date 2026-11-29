@@ -23,6 +23,11 @@
         "README.md"
     ],
     "exports": {
+        "./sideload": {
+            "types": "./dist/sideload.d.ts",
+            "import": "./dist/sideload.js",
+            "require": "./dist/sideload.cjs"
+        },
         "./math": {
             "types": "./dist/math.d.ts",
             "import": "./dist/math.js",

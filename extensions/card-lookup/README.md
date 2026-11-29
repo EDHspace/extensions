@@ -12,3 +12,15 @@ npm run dev -- extensions/card-lookup
 The workbench uses synthetic data. This extension sends only the card name you
 enter, never your deck or EDHspace account credentials. Scryfall must allow CORS;
 provider failures appear in the panel. Network requests are not made on mount.
+
+To test inside the hosted site using an ordinary account:
+
+```sh
+npm run build:sideload -- extensions/card-lookup
+```
+
+Open an owned test deck, go to Workspace > Extensions, and upload
+`extensions/card-lookup/dist/sideload.edhspace-extension.json` through the
+development-bundle control. Approve its permissions; individual API requests
+still use the site's consent dialog. Rebuild and upload again to test changes.
+No private repository or local server is needed.

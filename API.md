@@ -78,6 +78,39 @@ feature code.
 
 ## Host integration
 
+### Development sideloads
+
+`@edhspace/api/sideload` defines the versioned development-bundle format and
+iframe bridge. `edhspace sideload <directory>` emits a JSON bundle containing a
+normalized manifest and self-contained JavaScript/CSS for every declared panel.
+The host must size-limit uploads to `maxSideloadBytes` before parsing, validate
+`sideloadBundleSchema`, and treat all uploaded code as unreviewed.
+
+Render `createSideloadDocument(panel)` only in an iframe with
+`sandbox="allow-scripts"` and no `allow-same-origin`, popups, forms, downloads, or
+top-navigation permissions. The document's opaque origin separates code from
+site DOM, cookies, and storage. Its CSP restricts external subresources and
+network APIs; do not claim that this completely prevents browser navigation
+or other data-exfiltration channels. Contributors should use disposable decks.
+Never execute uploaded JavaScript in the host context.
+
+The frame announces `sideloadReadySchema` through `window.postMessage`.
+Match `event.source` to the intended iframe's `contentWindow` and check the
+declared panel ID; an opaque `"null"` origin is not authentication. The host
+transfers a fresh `MessageChannel` port with `sideloadInitSchema`, including a
+fresh capability session, explicitly granted permissions, revision, and theme.
+The frame accepts initialization only from its parent and uses
+`createSideloadConnection` to adapt the port to the existing capability client.
+
+Existing request/response envelopes travel over that private port. Route calls
+through `ExtensionSession`, never directly to privileged handlers. Send
+`sideloadStateSchema` updates on theme and resource revision/selection changes.
+Send `sideloadRevokeSchema` and close the port on unload, replacement, revocation,
+or resource/account changes; do not restore grants or uploaded code automatically.
+Keep host consent dialogs and native previews outside the frame.
+`sideloadErrorSchema` reports bounded panel failures without granting capabilities.
+React hooks and extension components are unchanged.
+
 Host integrations use asynchronous calls with typed request/response envelopes:
 
 ```ts

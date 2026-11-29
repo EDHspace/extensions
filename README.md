@@ -78,6 +78,35 @@ npm run dev -- extensions/card-lookup
 No external API request happens until you choose **Look up card** and approve
 the host's dialog.
 
+## Test inside EDHspace
+
+You can sideload a development build into the hosted site using an ordinary
+EDHspace account. You do not need access to the private application repository.
+Build the example or your own extension from this repository's root:
+
+```sh
+npm ci --ignore-scripts
+npm run build:sideload -- extensions/mana-curve
+```
+
+In [EDHspace](https://edhspace.com), open a test deck you own, then
+**Workspace > Extensions** and choose the development-bundle upload. Select
+`extensions/mana-curve/dist/sideload.edhspace-extension.json`, review its
+permissions, and approve access to open its panel. The panel uses your approved
+deck and the site's supported host actions, rather than the workbench's mock data.
+The card-lookup example builds the same way with `extensions/card-lookup`.
+
+Use a disposable test deck: uploaded code has not received maintainer review and
+can read any deck data you approve. It runs in an isolated, sandboxed frame, not
+in the site's application context. This does not make unreviewed code trustworthy.
+Never put secrets in a bundle or approve sensitive deck data.
+
+Rebuild and upload the new file to test changes. Development builds are temporary,
+are not published to other users, and are not restored after a page reload.
+Removing or replacing a build revokes its access; opening it again requires consent.
+Stop the local mock workbench if you no longer need it; sideloading needs no local
+server. The example components work unchanged in both experiences.
+
 ## Create an extension
 
 Copy `extensions/mana-curve` to `extensions/my-extension`. Keep its package
