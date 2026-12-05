@@ -400,8 +400,7 @@ and land-front cards, includes spell-front MDFCs and retains unknown mana values
 FilterBar, EmptyState, ActionPanel and DataTable, plus Button, Field, Notice and
 the host-controlled ApiRequestDialog.
 SDK 0.4.0 adds SearchInput, CardImageGrid, CardImageTile, LabelChip, Tabs and
-ColorIdentityPicker. See [component props](packages/ui/README.md#card-discovery-040)
-and the [runnable card thesaurus](examples/card-thesaurus/README.md).
+ColorIdentityPicker. See [component props](packages/ui/README.md#card-discovery-040).
 Styles are opt-in, namespaced, token-driven and animation-free. Inputs and actions
 have 44px targets and visible focus; fields have associated labels and action
 toolbars support arrow/Home/End navigation without replacing normal Tab behavior.

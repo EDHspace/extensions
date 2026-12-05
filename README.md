@@ -73,11 +73,6 @@ Open `http://127.0.0.1:5186`. The development workbench provides a sample deck,
 card inspection, and a light/dark theme switch. You do not need an EDHspace account.
 Stop the workbench with Ctrl+C.
 
-To try role and synonym searches, color filters, and a session shortlist without
-reading a deck, run `npm run dev -- examples/card-thesaurus`. The
-[card thesaurus guide](examples/card-thesaurus/README.md) covers native and
-sandboxed use of the same panel.
-
 Maintainers: see [publishing npm packages](RELEASING.md) for automatic version-change
 releases, manual runs, trusted-publisher setup, and pre-merge dry-run checks.
 

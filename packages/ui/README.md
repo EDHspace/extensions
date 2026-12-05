@@ -30,9 +30,6 @@ Presentation never grants access or performs privileged actions itself.
 | `LabelChip` | Wrap a short category or tag; the chip is a label, not a control. |
 | `Tabs` | Supply `label`, `items` (`{ id, label, content }`), a `value` matching one unique item ID, and `onValueChange(id)`. Left/Right wrap and Home/End select and focus a tab; inactive panels stay mounted. |
 
-See the [card thesaurus](../../examples/card-thesaurus/README.md) for a runnable
-example combining all six components with real card images.
-
 ApiRequestDialog displays the requesting extension, destination, method and
 outgoing data. Its host supplies `onAccept(remember)` and `onCancel`; GET offers
 session consent, while POST has no remember option. Native dialog behavior keeps
