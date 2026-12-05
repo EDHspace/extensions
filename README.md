@@ -175,9 +175,8 @@ an iframe can navigate itself to an external URL.
 
 Bundles stay in your browser's memory. They are not uploaded to the server,
 published to other users, or added to the reviewed catalog. The examples work
-unchanged in the workbench and the hosted site. Mana and rules symbols use
-readable text tokens inside the isolated frame; native host card previews keep
-their normal appearance.
+unchanged in the workbench and the hosted site. Mana and rules symbols use the
+same image renderer in both. Native card previews are rendered by the host.
 
 ## Create an extension
 

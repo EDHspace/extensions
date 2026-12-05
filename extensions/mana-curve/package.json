@@ -30,8 +30,7 @@
             "id": "mana-curve",
             "title": "Mana curve & draw calculator",
             "entry": "src/index.tsx",
-            "location": "sidebar",
-            "defaultWidth": 360
+            "location": "workspace"
         }
     ],
     "commands": [],

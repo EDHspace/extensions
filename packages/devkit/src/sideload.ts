@@ -20,7 +20,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { connectSideload, sideloadProtocol, sideloadVersion } from "@edhspace/api/sideload";
 import { ExtensionProvider } from "@edhspace/api/react";
-import { Notice, SymbolRenderingProvider } from "@edhspace/ui";
+import { Notice } from "@edhspace/ui";
 import "@edhspace/ui/styles.css";
 import Panel from ${JSON.stringify(path.join(context.root, panel.entry))};
 const root = createRoot(document.getElementById("root"));
@@ -45,7 +45,7 @@ connectSideload(${JSON.stringify(panel.id)}).then(connection => {
         const state = React.useSyncExternalStore(connection.subscribe, connection.getSnapshot);
         React.useEffect(() => { document.documentElement.dataset.theme = state.theme; }, [state.theme]);
         return <div className="edhspace-ui">{state.error ? <Notice error>{state.error.message}</Notice> :
-            <Boundary><SymbolRenderingProvider mode="text"><ExtensionProvider api={connection.api} revision={state.revision}><Panel/></ExtensionProvider></SymbolRenderingProvider></Boundary>}</div>;
+            <Boundary><ExtensionProvider api={connection.api} revision={state.revision}><Panel/></ExtensionProvider></Boundary>}</div>;
     }
     window.addEventListener("pagehide", () => connection.dispose(), {once:true});
     root.render(<SideloadPanel/>);
