@@ -73,6 +73,11 @@ Open `http://127.0.0.1:5186`. The development workbench provides a sample deck,
 card inspection, and a light/dark theme switch. You do not need an EDHspace account.
 Stop the workbench with Ctrl+C.
 
+To try role and synonym searches, color filters, and a session shortlist without
+reading a deck, run `npm run dev -- examples/card-thesaurus`. The
+[card thesaurus guide](examples/card-thesaurus/README.md) covers native and
+sandboxed use of the same panel.
+
 Maintainers: see [publishing npm packages](RELEASING.md) for automatic version-change
 releases, manual runs, trusted-publisher setup, and pre-merge dry-run checks.
 
@@ -98,17 +103,6 @@ and the npm version declared in `package.json`. No private source, admin access,
 private environment variables, or local site server are required.
 
 ### 1. Generate the bundle
-
-During review of the unmerged sideloading PR, clone its branch:
-
-```sh
-git clone --branch feat/contributor-sideloading https://github.com/EDHspace/extensions.git edhspace-extensions
-cd edhspace-extensions
-```
-
-After the PR is merged, clone the repository normally without `--branch`.
-If you already have a checkout, use the PR branch before merge or update `main`
-after merge.
 
 From the repository root, install dependencies once, then generate the example:
 

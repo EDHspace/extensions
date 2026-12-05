@@ -1,6 +1,6 @@
 {
     "name": "@edhspace/devkit",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "type": "module",
     "license": "ISC",
     "repository": {
@@ -30,8 +30,8 @@
         "test": "vitest run --maxWorkers=1"
     },
     "dependencies": {
-        "@edhspace/api": "^0.3.1",
-        "@edhspace/ui": "^0.3.1",
+        "@edhspace/api": "^0.4.0",
+        "@edhspace/ui": "^0.4.0",
         "esbuild": "0.27.1",
         "typescript": "5.9.3",
         "react": "^19.2.8",

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { runInNewContext } from "node:vm";
 import {
     createSideloadConnection,
     createSideloadDocument,
@@ -65,7 +66,7 @@ it("encodes uploaded code and CSS without allowing them to break out of the docu
     expect(html).toContain("connect-src 'none'");
     expect(html).toContain("form-action 'none'");
     expect(html).toContain("frame-src 'none'");
-    const encoded = html.match(/data:text\/javascript;base64,([^"]+)/)?.[1];
+    const encoded = [...html.matchAll(/data:text\/javascript;base64,([^"]+)/g)].at(-1)?.[1];
     expect(Buffer.from(encoded ?? "", "base64").toString("utf8")).toBe(javascript);
 });
 
@@ -77,6 +78,28 @@ it("allows HTTPS images without enabling direct API requests or remote code", ()
     expect(html).toContain("script-src data:;");
     expect(html).toContain("frame-src 'none';");
     expect(html).toContain("object-src 'none';");
+});
+
+it("applies site colors and typography from the parent without accepting sibling updates", () => {
+    const html = createSideloadDocument(bundle().panels[0]);
+    const encoded = html.match(/data:text\/javascript;base64,([^"]+)/)![1];
+    const register = vi.fn();
+    const root = { setProperty: vi.fn(), fontSize: "" };
+    const body = { style: { fontFamily: "" } };
+    const parent = {};
+    runInNewContext(Buffer.from(encoded, "base64").toString("utf8"), {
+        window: { addEventListener: register }, document: { documentElement: { style: root }, body }, parent,
+    });
+    const listener = register.mock.calls[0][1];
+    const colors = ["#123", "#456", "#789", "#abc", "#def"];
+    const data = { type: "edhspace-sideload:palette", colors, font: "serif", size: "20px" };
+    listener({ source: {}, data });
+    expect(root.setProperty).not.toHaveBeenCalled();
+    listener({ source: parent, data });
+    expect(root.setProperty.mock.calls).toEqual(["panel", "text", "muted", "accent", "border"]
+        .map((key, index) => [`--set-${key}`, colors[index]]));
+    expect(root.fontSize).toBe("20px");
+    expect(body.style.fontFamily).toBe("serif");
 });
 
 it("round-trips the unchanged capability API through a dedicated message port", async () => {

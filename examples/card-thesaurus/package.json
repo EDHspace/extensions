@@ -1,0 +1,32 @@
+{
+    "name": "@edhspace-extension/card-thesaurus",
+    "private": true,
+    "version": "0.4.0",
+    "type": "module",
+    "title": "Card thesaurus",
+    "description": "Explore Commander cards by role, synonym and color identity without loading a deck.",
+    "author": "EDHspace",
+    "icon": "assets/icon.svg",
+    "apiVersion": 1,
+    "permissions": [],
+    "panels": [
+        {
+            "id": "card-thesaurus",
+            "title": "Card thesaurus",
+            "entry": "src/index.tsx",
+            "location": "workspace"
+        }
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/card-thesaurus.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "@edhspace/api": "^0.4.0",
+        "@edhspace/ui": "^0.4.0",
+        "react": "^19.0.0"
+    }
+}

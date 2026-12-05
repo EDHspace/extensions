@@ -203,11 +203,22 @@ const base64 = (value: string) => {
     return btoa(binary);
 };
 
+// The parent can update inherited site tokens without granting access to its DOM.
+const paletteScript = `
+window.addEventListener("message", (event) => {
+    if (event.source !== parent || event.data?.type !== "edhspace-sideload:palette") return;
+    const {colors, font, size} = event.data;
+    const root = document.documentElement.style;
+    ["--set-panel","--set-text","--set-muted","--set-accent","--set-border"].forEach((key, index) => root.setProperty(key, colors[index]));
+    root.fontSize = size;
+    document.body.style.fontFamily = font;
+});`;
+
 // This document requires an iframe sandbox with only allow-scripts, never allow-same-origin.
 export function createSideloadDocument(raw: SideloadPanel) {
     const panel = sideloadPanelSchema.parse(raw);
     const csp = "default-src 'none'; script-src data:; style-src 'unsafe-inline' data:; " +
         "img-src https: data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; " +
         "worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="data:text/css;base64,${base64(panel.css)}"><style>body{margin:0;font:16px system-ui}html[data-theme=dark]{color-scheme:dark;--set-panel:#202620;--set-text:#f3f6f3;--set-muted:#bfcbbf;--set-accent:#8fca9b;--set-border:#81968b}</style></head><body><div id="root"></div><script src="data:text/javascript;base64,${base64(panel.javascript)}"></script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="data:text/css;base64,${base64(panel.css)}"><style>body{margin:0;font:1rem system-ui;background:var(--set-panel);color:var(--set-text)}html[data-theme=dark]{color-scheme:dark;--set-panel:#202620;--set-text:#f3f6f3;--set-muted:#bfcbbf;--set-accent:#8fca9b;--set-border:#81968b}</style></head><body><div id="root"></div><script src="data:text/javascript;base64,${base64(paletteScript)}"></script><script src="data:text/javascript;base64,${base64(panel.javascript)}"></script></body></html>`;
 }

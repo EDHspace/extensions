@@ -19,6 +19,20 @@ and ActionBar, plus the host-controlled ApiRequestDialog. The host injects share
 CardPreviewProvider; standalone consumers get an explicit inspection button.
 Presentation never grants access or performs privileged actions itself.
 
+### Card discovery (0.4.0)
+
+| Component | Usage |
+| --- | --- |
+| `SearchInput` | Supply `label`, `value` and `onValueChange(text)`; accepts native search input attributes such as `placeholder`. |
+| `ColorIdentityPicker` | Supply `value: IdentityColor[]` and `onValueChange(colors)`. Checkboxes emit W/U/B/R/G in canonical order. The caller defines the meaning of an empty selection. |
+| `CardImageGrid` | Pass a `label` and one tile per child. A responsive list adapts to narrow panels. |
+| `CardImageTile` | Supply `name`, optional `imageUrl`, and optional caption `children`. Failed or missing art keeps its caption. With `onSelect` the tile becomes a button; don't nest interactive children in that variant. |
+| `LabelChip` | Wrap a short category or tag; the chip is a label, not a control. |
+| `Tabs` | Supply `label`, `items` (`{ id, label, content }`), a `value` matching one unique item ID, and `onValueChange(id)`. Left/Right wrap and Home/End select and focus a tab; inactive panels stay mounted. |
+
+See the [card thesaurus](../../examples/card-thesaurus/README.md) for a runnable
+example combining all six components with real card images.
+
 ApiRequestDialog displays the requesting extension, destination, method and
 outgoing data. Its host supplies `onAccept(remember)` and `onCancel`; GET offers
 session consent, while POST has no remember option. Native dialog behavior keeps
