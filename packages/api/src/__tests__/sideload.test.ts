@@ -69,6 +69,16 @@ it("encodes uploaded code and CSS without allowing them to break out of the docu
     expect(Buffer.from(encoded ?? "", "base64").toString("utf8")).toBe(javascript);
 });
 
+it("allows HTTPS images without enabling direct API requests or remote code", () => {
+    const html = createSideloadDocument(bundle().panels[0]);
+    expect(html).toContain("img-src https: data: blob:;");
+    expect(html).toContain('<meta name="referrer" content="no-referrer">');
+    expect(html).toContain("connect-src 'none';");
+    expect(html).toContain("script-src data:;");
+    expect(html).toContain("frame-src 'none';");
+    expect(html).toContain("object-src 'none';");
+});
+
 it("round-trips the unchanged capability API through a dedicated message port", async () => {
     const { client, host } = connection();
     const session = new ExtensionSession(manifest, sessionId, ["deck.read"], () => true, {

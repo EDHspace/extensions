@@ -207,7 +207,7 @@ const base64 = (value: string) => {
 export function createSideloadDocument(raw: SideloadPanel) {
     const panel = sideloadPanelSchema.parse(raw);
     const csp = "default-src 'none'; script-src data:; style-src 'unsafe-inline' data:; " +
-        "img-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; " +
+        "img-src https: data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; " +
         "worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="data:text/css;base64,${base64(panel.css)}"><style>body{margin:0;font:16px system-ui}html[data-theme=dark]{color-scheme:dark;--set-panel:#202620;--set-text:#f3f6f3;--set-muted:#bfcbbf;--set-accent:#8fca9b;--set-border:#81968b}</style></head><body><div id="root"></div><script src="data:text/javascript;base64,${base64(panel.javascript)}"></script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="data:text/css;base64,${base64(panel.css)}"><style>body{margin:0;font:16px system-ui}html[data-theme=dark]{color-scheme:dark;--set-panel:#202620;--set-text:#f3f6f3;--set-muted:#bfcbbf;--set-accent:#8fca9b;--set-border:#81968b}</style></head><body><div id="root"></div><script src="data:text/javascript;base64,${base64(panel.javascript)}"></script></body></html>`;
 }

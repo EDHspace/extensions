@@ -149,6 +149,13 @@ network APIs; do not claim that this completely prevents browser navigation
 or other data-exfiltration channels. Contributors should use disposable decks.
 Never execute uploaded JavaScript in the host context.
 
+Images may load from HTTPS URLs, including Scryfall card art and mana symbols,
+as well as bundled `data:` and `blob:` URLs. Image requests omit the referrer
+and do not use the SDK's API-request consent flow. Image hosts receive the
+requested URL and the user's IP address, so never put deck data or secrets in
+image URLs. Direct `fetch`/XHR, remote scripts, and nested frames remain blocked;
+use `api.network.request` for declared, user-approved API calls.
+
 The frame announces `sideloadReadySchema` through `window.postMessage`.
 Match `event.source` to the intended iframe's `contentWindow` and check the
 declared panel ID; an opaque `"null"` origin is not authentication. The host
