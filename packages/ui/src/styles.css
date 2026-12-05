@@ -147,6 +147,63 @@
 .edhspace-filter-bar .edhspace-field input {
     width: 100%;
 }
+.edhspace-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+.edhspace-image-tile {
+    display: grid;
+    width: 100%;
+    gap: 0.4rem;
+    justify-items: start;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.edhspace-image-tile > img,
+.edhspace-image-placeholder {
+    width: 100%;
+    aspect-ratio: 488 / 680;
+    object-fit: contain;
+    border-radius: 0.4rem;
+}
+.edhspace-image-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--edhspace-muted);
+    border: 1px dashed var(--edhspace-border);
+}
+.edhspace-label-chip {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    border: 1px solid var(--edhspace-border);
+    border-radius: 1em;
+    font-size: 0.875em;
+}
+.edhspace-identity,
+.edhspace-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+}
+.edhspace-identity {
+    min-width: 0;
+    border: 1px solid var(--edhspace-border);
+}
+.edhspace-identity label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-height: 44px;
+    cursor: pointer;
+}
+.edhspace-tabs [aria-selected="true"] {
+    border-bottom: 3px solid var(--edhspace-accent);
+    font-weight: bold;
+}
 .edhspace-stat {
     display: inline-block;
     margin-inline-end: 1rem;

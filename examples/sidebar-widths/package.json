@@ -1,7 +1,7 @@
 {
     "name": "@edhspace-extension/sidebar-widths",
     "private": true,
-    "version": "0.3.0",
+    "version": "0.4.0",
     "type": "module",
     "title": "Sidebar width examples",
     "description": "Compare host defaults and extension width hints without reading or changing deck data.",
@@ -39,8 +39,8 @@
         "./package.json": "./package.json"
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.3.0",
-        "@edhspace/ui": "^0.3.0",
+        "@edhspace/api": "^0.4.0",
+        "@edhspace/ui": "^0.4.0",
         "react": "^19.0.0"
     }
 }

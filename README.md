@@ -99,17 +99,6 @@ private environment variables, or local site server are required.
 
 ### 1. Generate the bundle
 
-During review of the unmerged sideloading PR, clone its branch:
-
-```sh
-git clone --branch feat/contributor-sideloading https://github.com/EDHspace/extensions.git edhspace-extensions
-cd edhspace-extensions
-```
-
-After the PR is merged, clone the repository normally without `--branch`.
-If you already have a checkout, use the PR branch before merge or update `main`
-after merge.
-
 From the repository root, install dependencies once, then generate the example:
 
 ```sh
@@ -175,9 +164,8 @@ an iframe can navigate itself to an external URL.
 
 Bundles stay in your browser's memory. They are not uploaded to the server,
 published to other users, or added to the reviewed catalog. The examples work
-unchanged in the workbench and the hosted site. Mana and rules symbols use
-readable text tokens inside the isolated frame; native host card previews keep
-their normal appearance.
+unchanged in the workbench and the hosted site. Mana and rules symbols use the
+same image renderer in both. Native card previews are rendered by the host.
 
 ## Create an extension
 

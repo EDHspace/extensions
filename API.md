@@ -13,7 +13,7 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
 ```json
 {
     "name": "@edhspace-extension/mana-curve",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "type": "module",
     "publishConfig": {
         "access": "public",
@@ -42,8 +42,8 @@ schemas live in [`contracts.ts`](packages/api/src/contracts.ts).
         "./package.json": "./package.json"
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.3.0",
-        "@edhspace/ui": "^0.3.0",
+        "@edhspace/api": "^0.4.0",
+        "@edhspace/ui": "^0.4.0",
         "react": "^19.0.0"
     }
 }
@@ -104,7 +104,7 @@ parent-layout access. Keep content responsive; iframe CSS cannot widen its host.
 
 **Compatibility:** SDK 0.2.0 does not accept `defaultWidth`, and older hosts may
 reject bundles containing it. Use SDK 0.3.0 and a host with sidebar sizing
-support. The bundled mana-curve example demonstrates a 360px default.
+support. The mana-curve calculator requests a workspace tab without a width hint.
 
 For side-by-side tests of host defaults, compact and wide hints, build the
 [sidebar width examples](examples/sidebar-widths/README.md).
@@ -149,6 +149,13 @@ network APIs; do not claim that this completely prevents browser navigation
 or other data-exfiltration channels. Contributors should use disposable decks.
 Never execute uploaded JavaScript in the host context.
 
+Images may load from HTTPS URLs, including Scryfall card art and mana symbols,
+as well as bundled `data:` and `blob:` URLs. Image requests omit the referrer
+and do not use the SDK's API-request consent flow. Image hosts receive the
+requested URL and the user's IP address, so never put deck data or secrets in
+image URLs. Direct `fetch`/XHR, remote scripts, and nested frames remain blocked;
+use `api.network.request` for declared, user-approved API calls.
+
 The frame announces `sideloadReadySchema` through `window.postMessage`.
 Match `event.source` to the intended iframe's `contentWindow` and check the
 declared panel ID; an opaque `"null"` origin is not authentication. The host
@@ -160,6 +167,11 @@ The frame accepts initialization only from its parent and uses
 Existing request/response envelopes travel over that private port. Route calls
 through `ExtensionSession`, never directly to privileged handlers. Send
 `sideloadStateSchema` updates on theme and resource revision/selection changes.
+For an exact palette match, the parent can also post
+`{ type: "edhspace-sideload:palette", colors, font, size }` to the frame at setup
+and on changes. `colors` contains the five resolved CSS color strings for
+`--set-panel`, `--set-text`, `--set-muted`, `--set-accent`, `--set-border`, in
+that order; `font` is the font family and `size` the root font size (e.g. `"16px"`).
 Send `sideloadRevokeSchema` and close the port on unload, replacement, revocation,
 or resource/account changes; do not restore grants or uploaded code automatically.
 Keep host consent dialogs and native previews outside the frame.
@@ -387,6 +399,8 @@ and land-front cards, includes spell-front MDFCs and retains unknown mana values
 `@edhspace/ui` supplies PanelLayout, CardList, CardPreview, ManaCost, StatBadge,
 FilterBar, EmptyState, ActionPanel and DataTable, plus Button, Field, Notice and
 the host-controlled ApiRequestDialog.
+SDK 0.4.0 adds SearchInput, CardImageGrid, CardImageTile, LabelChip, Tabs and
+ColorIdentityPicker. See [component props](packages/ui/README.md#card-discovery-040).
 Styles are opt-in, namespaced, token-driven and animation-free. Inputs and actions
 have 44px targets and visible focus; fields have associated labels and action
 toolbars support arrow/Home/End navigation without replacing normal Tab behavior.

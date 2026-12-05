@@ -17,10 +17,10 @@ it("bundles private width examples with distinct hints and no requested capabili
     expect(bundle.panels.map(({ id }) => id)).toEqual(["host-default", "compact", "wide"]);
 }, 30_000);
 
-it.each(["mana-curve", "card-lookup"])(
+it.each(["extensions/mana-curve", "extensions/card-lookup"])(
     "builds %s into an uploadable panel with its own runtime and unchanged source",
     async (name) => {
-        const root = path.resolve(import.meta.dirname, "../../../../extensions", name);
+        const root = path.resolve(import.meta.dirname, "../../../..", name);
         const source = await readFile(path.join(root, "src/index.tsx"), "utf8");
         const result = await buildSideloadExtension(root);
         const bundle = sideloadBundleSchema.parse(JSON.parse(await readFile(result.output, "utf8")));
