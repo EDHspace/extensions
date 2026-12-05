@@ -1,6 +1,6 @@
 {
     "name": "@edhspace-extension/mana-curve",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "type": "module",
     "license": "ISC",
     "repository": {
@@ -61,11 +61,11 @@
         "dev": "edhspace dev ."
     },
     "peerDependencies": {
-        "@edhspace/api": "^0.3.0",
-        "@edhspace/ui": "^0.3.0",
+        "@edhspace/api": "^0.3.1",
+        "@edhspace/ui": "^0.3.1",
         "react": "^19.0.0"
     },
     "devDependencies": {
-        "@edhspace/devkit": "^0.3.0"
+        "@edhspace/devkit": "^0.3.1"
     }
 }
